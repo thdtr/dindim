@@ -147,6 +147,10 @@ impl App {
                 return Task::none();
             }
             if on_entries {
+                if !acc.search.is_empty() {
+                    acc.search.clear();
+                    return self.focus_amount();
+                }
                 acc.form = EntryForm {
                     kind: acc.form.kind,
                     ..EntryForm::default()

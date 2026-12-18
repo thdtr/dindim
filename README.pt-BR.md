@@ -122,10 +122,10 @@ No macOS, use ⌘ no lugar de Ctrl.
 | Ctrl+F | Buscar |
 | Ctrl+Z / Ctrl+Shift+Z | Desfazer / refazer |
 | Ctrl+1 a Ctrl+4 | Trocar de aba |
-| PageUp / PageDown | Mês anterior / seguinte |
+| PageUp / PageDown | Mês anterior ou seguinte quando o seletor de mês está visível |
 | Ctrl+L | Fechar a conta aberta |
 | Ctrl+= / Ctrl+- | Aumentar / diminuir o zoom |
-| Esc | Fecha um painel, cancela a edição e limpa o formulário |
+| Esc | Fecha o painel aberto ou limpa a busca antes de cancelar a edição |
 
 ## Compilar a partir do código
 

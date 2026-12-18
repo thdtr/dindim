@@ -96,6 +96,10 @@ impl std::fmt::Debug for OpenAccount {
 }
 
 impl OpenAccount {
+    pub fn is_searching(&self) -> bool {
+        !self.search.trim().is_empty()
+    }
+
     pub fn new(info: AccountInfo, ledger: Ledger, i18n: &I18n) -> Result<Self> {
         let mut account = OpenAccount {
             info,

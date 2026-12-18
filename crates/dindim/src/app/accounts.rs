@@ -50,12 +50,12 @@ impl App {
                 return self.focus_amount();
             }
             Message::PrevMonth => {
-                if self.active().is_some() {
+                if self.shows_month() {
                     self.month = self.month.prev();
                 }
             }
             Message::NextMonth => {
-                if self.active().is_some() {
+                if self.shows_month() {
                     self.month = self.month.next();
                 }
             }

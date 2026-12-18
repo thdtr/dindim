@@ -69,16 +69,7 @@ pub fn view<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> 
     ]))
     .width(340);
 
-    let mut top = column![
-        row![
-            switch,
-            space::horizontal(),
-            super::muted(i18n.t("categories-delete-note")),
-        ]
-        .spacing(24)
-        .align_y(Alignment::Center)
-    ]
-    .spacing(14);
+    let mut top = column![switch].spacing(14);
     if let Some(n) = notice(&m.notice) {
         top = top.push(n);
     }
@@ -118,20 +109,12 @@ pub fn view<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> 
             .padding([0, 14])
             .center_y(Length::Fill),
     ];
-    let create_label = if can_create {
-        i18n.t_with(
-            "categories-create-named",
-            &args! { "name" => m.search.trim() },
-        )
-    } else {
-        i18n.t("categories-create")
-    };
     let toolbar = row![
         container(search).width(Length::Fill),
         button(
             row![
                 icon(&icons::PLUS, 18.0, Ink::OnGold),
-                text(create_label)
+                text(i18n.t("categories-create"))
                     .size(size::BODY)
                     .font(theme::SANS_SEMI)
                     .wrapping(text::Wrapping::None)
@@ -185,7 +168,8 @@ pub fn view<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> 
         left: 42.0,
     });
 
-    let body: Element<'a, Message> = if list.is_empty() {
+    let has_rows = !list.is_empty();
+    let body: Element<'a, Message> = if !has_rows {
         let message = if query.is_empty() {
             i18n.t("categories-empty")
         } else {
@@ -227,8 +211,8 @@ pub fn view<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> 
             bottom: 12.0,
             left: 22.0,
         }),
-        table_head,
-        divider(),
+        has_rows.then_some(table_head),
+        has_rows.then(divider),
         body,
     ])
     .width(Length::Fill)

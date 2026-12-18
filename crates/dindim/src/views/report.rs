@@ -1,12 +1,9 @@
 //! The Report tab: the month told in short sentences, big numbers and bars.
 
-use std::sync::LazyLock;
-
 use dindim_core::Money;
 use dindim_core::report::{CategoryShare, Headline, MonthReport, SpendingChange, Tone, YearReport};
 use dindim_i18n::{I18n, args};
 use iced::alignment::Horizontal;
-use iced::widget::svg::Handle;
 use iced::widget::{Column, button, column, container, row, scrollable, space, text};
 use iced::{Alignment, Element, Length, Padding};
 
@@ -84,38 +81,7 @@ pub fn view<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> 
         );
     }
 
-    let left = r.left_over();
-    let numbers = row![
-        big_number(
-            i18n.t("summary-in"),
-            money(r.income),
-            Ink::Income,
-            &icons::ARROW_IN
-        ),
-        big_number(
-            i18n.t("summary-out"),
-            money(r.expenses),
-            Ink::Expense,
-            &icons::ARROW_OUT
-        ),
-        if left.is_negative() {
-            big_number(
-                i18n.t("summary-short"),
-                money(left.abs()),
-                Ink::Expense,
-                &icons::ALERT,
-            )
-        } else {
-            big_number(
-                i18n.t("summary-left"),
-                money(left),
-                Ink::Primary,
-                &icons::CHECK_CIRCLE,
-            )
-        },
-    ]
-    .spacing(16);
-
+    let numbers = super::month_totals(app, account, &r);
     let mut page = column![intro, numbers].spacing(20);
 
     if !r.expenses_by_category.is_empty() {
@@ -138,21 +104,18 @@ pub fn view<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> 
     }
 
     let net = r.reserve_net();
-    let mut reserve_text = i18n.t_with(
-        "report-reserve-balance",
-        &args! { "amount" => money(r.reserve_balance) },
-    );
-    if net.is_positive() {
-        reserve_text.push(' ');
-        reserve_text
-            .push_str(&i18n.t_with("report-reserve-saved", &args! { "amount" => money(net) }));
-    } else if net.is_negative() {
-        reserve_text.push(' ');
-        reserve_text.push_str(&i18n.t_with(
-            "report-reserve-taken",
+    let reserve_text = if net.is_zero() {
+        i18n.t("report-reserve-unchanged")
+    } else {
+        i18n.t_with(
+            if net.is_positive() {
+                "report-reserve-saved"
+            } else {
+                "report-reserve-taken"
+            },
             &args! { "amount" => money(net.abs()) },
-        ));
-    }
+        )
+    };
     let reserve = card(
         column![
             row![
@@ -166,7 +129,7 @@ pub fn view<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> 
             .align_y(Alignment::Center),
             text(money(r.reserve_balance))
                 .font(theme::DISPLAY_BOLD)
-                .size(size::HERO)
+                .size(size::HEADING)
                 .style(theme::ink(Ink::Reserve)),
             text(reserve_text)
                 .size(size::BODY)
@@ -188,7 +151,7 @@ pub fn view<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> 
                 .style(theme::ink(Ink::Secondary)),
             text(money(r.balance))
                 .font(theme::DISPLAY_BOLD)
-                .size(size::HERO)
+                .size(size::HEADING)
                 .style(theme::ink(if r.balance.is_negative() {
                     Ink::Expense
                 } else {
@@ -210,35 +173,6 @@ pub fn view<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> 
     }))
     .height(Length::Fill)
     .style(theme::scroll)
-    .into()
-}
-
-fn big_number<'a>(
-    label: String,
-    value: String,
-    ink: Ink,
-    glyph: &'static LazyLock<Handle>,
-) -> Element<'a, Message> {
-    card(
-        column![
-            row![
-                icon(glyph, 18.0, ink),
-                text(label)
-                    .size(size::BODY)
-                    .font(theme::SANS_SEMI)
-                    .style(theme::ink(Ink::Secondary)),
-            ]
-            .spacing(8)
-            .align_y(Alignment::Center),
-            text(value)
-                .font(theme::DISPLAY_BOLD)
-                .size(size::HERO)
-                .style(theme::ink(ink))
-                .wrapping(text::Wrapping::None),
-        ]
-        .spacing(6),
-    )
-    .padding([20, 24])
     .into()
 }
 

@@ -238,6 +238,44 @@ fn edits_and_deletes_with_confirmation_then_undoes() {
 }
 
 #[test]
+fn month_keys_only_change_a_visible_month() {
+    let (_d, mut app) = app();
+    create(&mut app, "Joe", "");
+    let month = app.month;
+    send(
+        &mut app,
+        [Message::Search("gift".into()), Message::PrevMonth],
+    );
+    assert_eq!(app.month, month);
+    send(
+        &mut app,
+        [Message::SetTab(Tab::Categories), Message::NextMonth],
+    );
+    assert_eq!(app.month, month);
+    send(&mut app, [Message::SetTab(Tab::Report), Message::NextMonth]);
+    assert_eq!(app.month, month.next());
+}
+
+#[test]
+fn escape_clears_search_before_discarding_a_draft() {
+    let (_d, mut app) = app();
+    create(&mut app, "Joe", "");
+    send(
+        &mut app,
+        [
+            Message::Amount("30".into()),
+            Message::Search("gift".into()),
+            Message::Escape,
+        ],
+    );
+    let acc = app.active().unwrap();
+    assert!(acc.search.is_empty());
+    assert_eq!(acc.form.amount, "30");
+    send(&mut app, [Message::Escape]);
+    assert!(app.active().unwrap().form.amount.is_empty());
+}
+
+#[test]
 fn search_finds_entries_in_any_month() {
     let (_d, mut app) = app();
     create(&mut app, "Joe", "");

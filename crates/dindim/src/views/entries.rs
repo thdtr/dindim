@@ -7,14 +7,14 @@ use dindim_core::{Entry, Kind, Money};
 use dindim_i18n::args;
 use iced::alignment::Horizontal;
 use iced::widget::{
-    Column, Id, button, column, container, responsive, row, scrollable, space, stack, text,
-    text_editor, text_input,
+    Column, Id, button, column, container, row, scrollable, space, stack, text, text_editor,
+    text_input,
 };
 use iced::{Alignment, Element, Length, Padding};
 
 use super::{
     Segment, capitalize, divider, error_line, field, kind_icon, kind_ink, label, net_amount,
-    picker, segmented, signed_amount, vrule,
+    picker, segmented, signed_amount,
 };
 use crate::app::{App, Message, Picker, ids};
 use crate::icons::{self, icon};
@@ -208,7 +208,7 @@ fn form<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> {
         .push(slot)
         .push(date)
         .push(note)
-        .spacing(16);
+        .spacing(12);
     if let Some(err) = &f.error {
         body = body.push(error_line(err.message(i18n)));
     }
@@ -244,7 +244,7 @@ fn form<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> {
     } else {
         body = body.push(
             text(i18n.t("form-keyboard-hint"))
-                .size(12)
+                .size(size::CAPTION)
                 .style(theme::ink(Ink::Faint))
                 .width(Length::Fill)
                 .align_x(Horizontal::Center),
@@ -252,7 +252,7 @@ fn form<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> {
     }
 
     container(body)
-        .padding(22)
+        .padding([16, 22])
         .width(Length::Fill)
         .style(theme::card)
         .into()
@@ -391,73 +391,35 @@ fn date_control<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Messa
     ])
 }
 
-fn stat<'a>(title: String, value: String, ink: Ink, value_size: f32) -> Element<'a, Message> {
-    column![
-        text(title)
-            .size(size::CAPTION)
-            .font(theme::SANS_SEMI)
-            .style(theme::ink(Ink::Secondary)),
-        text(value)
-            .font(theme::DISPLAY_BOLD)
-            .size(value_size)
-            .style(theme::ink(ink))
-            .wrapping(text::Wrapping::None),
-    ]
-    .spacing(2)
-    .width(Length::Fill)
-    .into()
-}
-
-/// In, out and left over. The numbers shrink with the window so they never wrap.
 fn summary<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> {
     let i18n = &app.i18n;
-    let r = MonthReport::build(app.month, &account.entries, account.opening);
-    let left = r.left_over();
-    let money = |m: Money| i18n.money(m, account.currency);
-    let stats = [
-        (i18n.t("summary-in"), money(r.income), Ink::Income),
-        (i18n.t("summary-out"), money(r.expenses), Ink::Expense),
-        if left.is_negative() {
-            (i18n.t("summary-short"), money(left.abs()), Ink::Expense)
-        } else {
-            (i18n.t("summary-left"), money(left), Ink::Primary)
-        },
-    ];
-    let line = responsive(move |space| {
-        let per_stat = (space.width - 44.0 - 2.0 * 33.0) / 3.0;
-        let value_size = if per_stat >= 170.0 {
-            26.0
-        } else if per_stat >= 140.0 {
-            22.0
-        } else {
-            19.0
-        };
-        let [a, b, c] = stats.clone();
-        container(
+    if account.is_searching() {
+        return container(
             row![
-                stat(a.0, a.1, a.2, value_size),
-                vrule(40.0),
-                stat(b.0, b.1, b.2, value_size),
-                vrule(40.0),
-                stat(c.0, c.1, c.2, value_size),
+                text(i18n.t("list-search-scope"))
+                    .font(theme::SANS_SEMI)
+                    .width(Length::Fill),
+                button(text(i18n.t("list-search-clear")).size(size::SMALL))
+                    .padding([8, 12])
+                    .style(theme::secondary)
+                    .on_press(Message::Search(String::new())),
             ]
-            .spacing(16)
+            .spacing(12)
             .align_y(Alignment::Center),
         )
         .padding([0, 22])
-        .center_y(Length::Fill)
-        .into()
-    });
-    container(line)
-        .height(86)
+        .center_y(86)
         .width(Length::Fill)
         .style(theme::card)
-        .into()
+        .into();
+    }
+    let r = MonthReport::build(app.month, &account.entries, account.opening);
+    super::month_totals(app, account, &r)
 }
 
 fn list<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> {
     let i18n = &app.i18n;
-    let searching = !account.search.trim().is_empty();
+    let searching = account.is_searching();
     let shown: Vec<&Entry> = if searching {
         let amount = i18n.parse_amount(&account.search, account.currency).ok();
         let query = EntryQuery::new(&account.search, amount);
@@ -525,16 +487,17 @@ fn list<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> {
     let head = container(
         column![
             row![
-                text(capitalize(&title))
-                    .font(theme::DISPLAY)
-                    .size(size::LEAD)
-                    .wrapping(text::Wrapping::None),
-                text(count)
-                    .size(size::SMALL)
-                    .style(theme::ink(Ink::Secondary))
-                    .wrapping(text::Wrapping::None),
-                space::horizontal(),
-                container(search).width(240),
+                column![
+                    text(capitalize(&title))
+                        .font(theme::DISPLAY)
+                        .size(size::LEAD),
+                    text(count)
+                        .size(size::SMALL)
+                        .style(theme::ink(Ink::Secondary)),
+                ]
+                .spacing(2)
+                .width(Length::Fill),
+                container(search).width(Length::Fill).max_width(240),
             ]
             .spacing(12)
             .align_y(Alignment::Center)

@@ -108,7 +108,7 @@ form-add-deposit = Guardar na reserva
 form-add-withdrawal = Tirar da reserva
 form-delete = Excluir
 form-confirm-delete = Clique de novo para excluir
-form-keyboard-hint = Enter lança · Tab passa de campo · Esc limpa
+form-keyboard-hint = Enter salva · Tab avança · Esc limpa
 
 ## Month summary and list
 
@@ -118,7 +118,9 @@ summary-left = Sobrou
 summary-short = Faltou
 
 list-title = Lançamentos de { $month }
-list-search-results = Resultado da busca
+list-search-scope = Todos os meses
+list-search-clear = Limpar busca
+list-search-results = Resultados
 list-count = { $count ->
     [0] { "" }
     [1] 1 lançamento
@@ -153,7 +155,7 @@ report-where-it-came-from = De onde veio o dinheiro
 report-uncategorized = Sem categoria
 report-uncategorized-income = Sem categoria
 report-reserve-title = Reserva de emergência
-report-reserve-balance = A reserva tem { $amount }.
+report-reserve-unchanged = O saldo da reserva não mudou neste mês.
 report-reserve-saved = Neste mês você guardou { $amount }.
 report-reserve-taken = Neste mês você tirou { $amount }.
 report-balance-title = Dinheiro disponível no fim do mês
@@ -168,11 +170,9 @@ report-year-out = { $amount } saíram no ano
 
 categories-expenses = Despesas  { $count }
 categories-income = Receitas  { $count }
-categories-delete-note = Apagar uma categoria não apaga os lançamentos. Eles só ficam sem categoria.
 categories-search-expense = Buscar ou criar categoria de despesa
 categories-search-income = Buscar ou criar categoria de receita
-categories-create = Nova categoria
-categories-create-named = Criar “{ $name }”
+categories-create = Criar categoria
 categories-column-name = Categoria
 categories-column-entries = Lançamentos
 categories-column-total = Total em { $year }

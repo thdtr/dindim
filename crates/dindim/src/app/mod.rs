@@ -422,6 +422,14 @@ impl App {
         }
     }
 
+    pub fn shows_month(&self) -> bool {
+        self.active().is_some_and(|account| match self.tab {
+            Tab::Entries => !account.is_searching(),
+            Tab::Report => true,
+            _ => false,
+        })
+    }
+
     fn active_mut(&mut self) -> Option<&mut OpenAccount> {
         match &self.screen {
             Screen::Account(id) => self.open.iter_mut().find(|a| &a.info.id == id),

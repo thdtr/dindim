@@ -118,6 +118,8 @@ summary-left = Left over
 summary-short = Overspent
 
 list-title = { $month } transactions
+list-search-scope = All months
+list-search-clear = Clear search
 list-search-results = Search results
 list-count = { $count ->
     [0] { "" }
@@ -153,7 +155,7 @@ report-where-it-came-from = Where the money came from
 report-uncategorized = Uncategorized
 report-uncategorized-income = Uncategorized
 report-reserve-title = Emergency savings
-report-reserve-balance = You have { $amount } set aside.
+report-reserve-unchanged = Your savings balance was unchanged this month.
 report-reserve-saved = You put in { $amount } this month.
 report-reserve-taken = You took out { $amount } this month.
 report-balance-title = Cash at the end of the month
@@ -168,11 +170,9 @@ report-year-out = { $amount } out this year
 
 categories-expenses = Expenses  { $count }
 categories-income = Income  { $count }
-categories-delete-note = Deleting a category keeps its transactions. They just lose the label.
 categories-search-expense = Find or create an expense category
 categories-search-income = Find or create an income category
-categories-create = New category
-categories-create-named = Create “{ $name }”
+categories-create = Create category
 categories-column-name = Category
 categories-column-entries = Transactions
 categories-column-total = Total in { $year }

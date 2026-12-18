@@ -122,10 +122,10 @@ On macOS, use ⌘ instead of Ctrl.
 | Ctrl+F | Search |
 | Ctrl+Z / Ctrl+Shift+Z | Undo / redo |
 | Ctrl+1 to Ctrl+4 | Switch tabs |
-| PageUp / PageDown | Previous / next month |
+| PageUp / PageDown | Previous or next month when the month selector is visible |
 | Ctrl+L | Close the current account |
 | Ctrl+= / Ctrl+- | Zoom in / out |
-| Esc | Close a panel, cancel an edit, clear the form |
+| Esc | Close the open panel or clear the search before canceling an edit |
 
 ## Build from source
 

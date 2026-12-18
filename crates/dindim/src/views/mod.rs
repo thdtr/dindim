@@ -18,7 +18,8 @@ use dindim_core::{Kind, Money, YearMonth};
 use dindim_i18n::{I18n, Sign};
 use iced::widget::svg::Handle;
 use iced::widget::{
-    Button, Column, Row, button, column, container, row, scrollable, space, stack, text, tooltip,
+    Button, Column, Row, button, column, container, responsive, row, scrollable, space, stack,
+    text, tooltip,
 };
 use iced::{Alignment, Element, Length, Padding};
 
@@ -31,6 +32,19 @@ use crate::widget::popover::Popover;
 pub const RAIL_WIDTH: f32 = 228.0;
 
 pub fn root(app: &App) -> Element<'_, Message> {
+    // At large text scales the logical viewport can be smaller than the
+    // minimum window. Keep both panes reachable without undoing the zoom.
+    responsive(move |viewport| {
+        scrollable(container(workspace(app)).width(viewport.width.max(crate::MIN_SIZE.width)))
+            .horizontal()
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .into()
+    })
+    .into()
+}
+
+fn workspace(app: &App) -> Element<'_, Message> {
     let main: Element<'_, Message> = match (&app.screen, app.active()) {
         (Screen::Account(_), Some(account)) => {
             let body = match app.tab {
@@ -195,8 +209,8 @@ fn rail(app: &App) -> Element<'_, Message> {
             text(&info.name)
                 .size(size::BODY)
                 .font(theme::SANS_SEMI)
-                .wrapping(text::Wrapping::None),
-            space::horizontal(),
+                .width(Length::Fill)
+                .wrapping(text::Wrapping::WordOrGlyph),
         ]
         .spacing(12)
         .align_y(Alignment::Center);
@@ -274,19 +288,21 @@ fn rail(app: &App) -> Element<'_, Message> {
 
 // Account header
 
-const HEADER_ROW: f32 = 44.0;
-
 fn header<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> {
     let i18n = &app.i18n;
+    let title_size = if account.info.name.chars().count() > 20 {
+        size::TITLE
+    } else {
+        size::HEADING
+    };
     let mut top = row![
         text(&account.info.name)
             .font(theme::DISPLAY_BOLD)
-            .size(size::HEADING)
-            .wrapping(text::Wrapping::None),
-        space::horizontal(),
+            .size(title_size)
+            .width(Length::Fill)
+            .wrapping(text::Wrapping::WordOrGlyph),
     ]
     .spacing(12)
-    .height(HEADER_ROW)
     .align_y(Alignment::Center);
     top = top
         .push(hint_button(
@@ -299,7 +315,7 @@ fn header<'a>(app: &'a App, account: &'a OpenAccount) -> Element<'a, Message> {
             i18n.t("action-redo"),
             account.history.can_redo().then_some(Message::Redo),
         ));
-    if matches!(app.tab, Tab::Entries | Tab::Report) {
+    if app.shows_month() {
         top = top.push(space().width(8)).push(month_nav(app));
     }
 
@@ -406,7 +422,97 @@ pub fn divider<'a>() -> Element<'a, Message> {
         .into()
 }
 
-pub fn vrule<'a>(height: f32) -> Element<'a, Message> {
+fn stat<'a>(title: String, value: String, ink: Ink, value_size: f32) -> Element<'a, Message> {
+    column![
+        text(title)
+            .size(size::CAPTION)
+            .font(theme::SANS_SEMI)
+            .style(theme::ink(Ink::Secondary)),
+        text(value)
+            .font(theme::DISPLAY_BOLD)
+            .size(value_size)
+            .style(theme::ink(ink)),
+    ]
+    .spacing(2)
+    .width(Length::Fill)
+    .into()
+}
+
+fn month_totals<'a>(
+    app: &App,
+    account: &OpenAccount,
+    r: &dindim_core::report::MonthReport,
+) -> Element<'a, Message> {
+    let i18n = &app.i18n;
+    let left = r.left_over();
+    let money = |m: Money| i18n.money(m, account.currency);
+    let stats = [
+        (i18n.t("summary-in"), money(r.income), Ink::Income),
+        (i18n.t("summary-out"), money(r.expenses), Ink::Expense),
+        if left.is_negative() {
+            (i18n.t("summary-short"), money(left.abs()), Ink::Expense)
+        } else {
+            (i18n.t("summary-left"), money(left), Ink::Primary)
+        },
+    ];
+    let line = responsive(move |space| {
+        let per_stat = (space.width - 44.0 - 2.0 * 33.0) / 3.0;
+        let longest = stats
+            .iter()
+            .map(|(_, value, _)| value.chars().count())
+            .max()
+            .unwrap_or(1);
+        // Keep a common type size. Long totals get the full row instead of
+        // squeezing the figures below body size or clipping significant digits.
+        let fit = per_stat / (longest as f32 * 0.6);
+        if fit < size::BODY {
+            let mut lines = Column::new().spacing(4);
+            for (label, amount, ink) in &stats {
+                lines = lines.push(
+                    row![
+                        text(label.clone())
+                            .size(size::SMALL)
+                            .style(theme::ink(Ink::Secondary)),
+                        space::horizontal(),
+                        text(amount.clone())
+                            .font(theme::NUM)
+                            .size(size::BODY)
+                            .style(theme::ink(*ink)),
+                    ]
+                    .spacing(8)
+                    .align_y(Alignment::Center),
+                );
+            }
+            return container(lines)
+                .padding([0, 22])
+                .center_y(Length::Fill)
+                .into();
+        }
+        let value_size = fit.min(size::HEADING);
+        let [a, b, c] = stats.clone();
+        container(
+            row![
+                stat(a.0, a.1, a.2, value_size),
+                vrule(40.0),
+                stat(b.0, b.1, b.2, value_size),
+                vrule(40.0),
+                stat(c.0, c.1, c.2, value_size),
+            ]
+            .spacing(16)
+            .align_y(Alignment::Center),
+        )
+        .padding([0, 22])
+        .center_y(Length::Fill)
+        .into()
+    });
+    container(line)
+        .height(86)
+        .width(Length::Fill)
+        .style(theme::card)
+        .into()
+}
+
+fn vrule<'a>(height: f32) -> Element<'a, Message> {
     container(space().width(1).height(height))
         .style(theme::fill(Ink::Line, 0.0))
         .into()
