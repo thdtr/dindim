@@ -16,7 +16,7 @@ Nada sai do seu computador.
 
 [English](README.md) · Português (Brasil)
 
-<img src="docs/screenshot-pt-BR.png" alt="A aba Lançamentos, com o formulário de lançamento rápido à esquerda e os lançamentos de novembro separados por dia à direita" width="900">
+<img src="docs/screenshot-pt-BR.png" alt="A aba Lançamentos, com o formulário de lançamento rápido à esquerda e os lançamentos do mês separados por dia à direita" width="900">
 
 </div>
 

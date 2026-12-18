@@ -16,7 +16,7 @@ Everything stays on your computer.
 
 English · [Português (Brasil)](README.pt-BR.md)
 
-<img src="docs/screenshot.png" alt="The Transactions tab, with the quick entry form on the left and November's transactions grouped by day on the right" width="900">
+<img src="docs/screenshot.png" alt="The Transactions tab, with the quick entry form on the left and the month's transactions grouped by day on the right" width="900">
 
 </div>
 
