@@ -4,6 +4,25 @@ Notable changes to dindim are listed here. The format follows [Keep a Changelog]
 
 ## [Unreleased]
 
+## [0.1.0-alpha.2] (2026-12-18)
+
+### Changed
+
+- Search now shows that it covers all months and includes a clear button.
+- Transactions and Reports share a monthly summary that stacks large amounts when space is tight.
+- Improved contrast in both themes and made long account names easier to read.
+- The new account form now appears before existing accounts. Categories show column headings only when there are results.
+
+### Fixed
+
+- Pressing Escape clears a search before discarding a transaction draft.
+- Page Up and Page Down no longer change the month when the month selector is hidden.
+- Zooming in now allows horizontal scrolling to reach both panes.
+
+### Security
+
+- Updated dependencies to replace vulnerable and withdrawn crate versions.
+
 ## [0.1.0-alpha.1] (2026-11-20)
 
 The first public preview. Expect rough edges, and please report what you find.
@@ -26,5 +45,6 @@ The first public preview. Expect rough edges, and please report what you find.
 - An optional check for new versions, off by default.
 - Installers for Linux, macOS and Windows.
 
-[Unreleased]: https://github.com/thdtr/dindim/compare/v0.1.0-alpha.1...HEAD
+[Unreleased]: https://github.com/thdtr/dindim/compare/v0.1.0-alpha.2...HEAD
+[0.1.0-alpha.2]: https://github.com/thdtr/dindim/releases/tag/v0.1.0-alpha.2
 [0.1.0-alpha.1]: https://github.com/thdtr/dindim/releases/tag/v0.1.0-alpha.1

@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/dindim-core", "crates/dindim-store", "crates/dindim-i18n", "crates/dindim"]
 
 [workspace.package]
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 edition = "2024"
 rust-version = "1.92"
 license = "Apache-2.0"
@@ -11,9 +11,9 @@ authors = ["Thiago D."]
 repository = "https://github.com/thdtr/dindim"
 
 [workspace.dependencies]
-dindim-core = { path = "crates/dindim-core", version = "0.1.0-alpha.1" }
-dindim-store = { path = "crates/dindim-store", version = "0.1.0-alpha.1" }
-dindim-i18n = { path = "crates/dindim-i18n", version = "0.1.0-alpha.1" }
+dindim-core = { path = "crates/dindim-core", version = "0.1.0-alpha.2" }
+dindim-store = { path = "crates/dindim-store", version = "0.1.0-alpha.2" }
+dindim-i18n = { path = "crates/dindim-i18n", version = "0.1.0-alpha.2" }
 jiff = { version = "1", default-features = false, features = ["std"] }
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }

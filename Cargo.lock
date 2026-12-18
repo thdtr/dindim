@@ -955,7 +955,7 @@ checksum = "9e9de72ce2ad1f90dc62fa25f0f430ef85eb4b0d8fa0be4f30373bc40a21d28e"
 
 [[package]]
 name = "dindim"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "dindim-core",
  "dindim-i18n",
@@ -981,7 +981,7 @@ dependencies = [
 
 [[package]]
 name = "dindim-core"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "jiff",
  "proptest",
@@ -991,7 +991,7 @@ dependencies = [
 
 [[package]]
 name = "dindim-i18n"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "dindim-core",
  "fluent-bundle",
@@ -1002,7 +1002,7 @@ dependencies = [
 
 [[package]]
 name = "dindim-store"
-version = "0.1.0-alpha.1"
+version = "0.1.0-alpha.2"
 dependencies = [
  "csv",
  "dindim-core",
