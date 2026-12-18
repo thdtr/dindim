@@ -67,6 +67,7 @@ pub struct Palette {
     pub hover: Color,
     pub line: Color,
     pub line_strong: Color,
+    pub control: Color,
     pub ink: Color,
     pub ink_2: Color,
     pub ink_3: Color,
@@ -98,9 +99,10 @@ pub const LIGHT: Palette = Palette {
     hover: color!(0xF3F0EA),
     line: color!(0xE3DFD6),
     line_strong: color!(0xCDC7BB),
+    control: color!(0x898477),
     ink: color!(0x1C1B19),
     ink_2: color!(0x56524A),
-    ink_3: color!(0x7A756B),
+    ink_3: color!(0x686359),
     gold: color!(0xF2B300),
     gold_hover: color!(0xFFC52E),
     gold_pressed: color!(0xDDA300),
@@ -129,9 +131,10 @@ pub const DARK: Palette = Palette {
     hover: color!(0x272521),
     line: color!(0x35322D),
     line_strong: color!(0x4B473F),
+    control: color!(0x827D72),
     ink: color!(0xF1EEE7),
     ink_2: color!(0xBDB7AB),
-    ink_3: color!(0x908A7F),
+    ink_3: color!(0xAAA497),
     gold: color!(0xF2B300),
     gold_hover: color!(0xFFC52E),
     gold_pressed: color!(0xDDA300),
@@ -424,8 +427,8 @@ pub fn solid(role: Ink) -> impl Fn(&Theme, button::Status) -> button::Style {
         let p = palette(theme);
         let accent = role.resolve(p);
         let bg = match status {
-            button::Status::Hovered => mix(accent, Color::WHITE, 0.12),
-            button::Status::Pressed => mix(accent, Color::BLACK, 0.15),
+            button::Status::Hovered => mix(accent, p.ink, 0.12),
+            button::Status::Pressed => mix(accent, p.ink, 0.22),
             button::Status::Disabled => p.sunk,
             button::Status::Active => accent,
         };
@@ -434,15 +437,7 @@ pub fn solid(role: Ink) -> impl Fn(&Theme, button::Status) -> button::Style {
         } else {
             p.on_accent
         };
-        let mut style = plain(Some(bg), fg, border(Color::TRANSPARENT, 0.0, R_MD));
-        if matches!(status, button::Status::Active | button::Status::Hovered) {
-            style.shadow = Shadow {
-                color: with_alpha(accent, 0.25),
-                offset: Vector::new(0.0, 2.0),
-                blur_radius: 6.0,
-            };
-        }
-        style
+        plain(Some(bg), fg, border(Color::TRANSPARENT, 0.0, R_MD))
     }
 }
 
@@ -628,9 +623,9 @@ pub fn input(theme: &Theme, status: text_input::Status) -> text_input::Style {
     let p = palette(theme);
     let (bg, edge, width) = match status {
         text_input::Status::Focused { .. } => (p.card, p.ink, 1.5),
-        text_input::Status::Hovered => (p.card, p.line_strong, 1.0),
+        text_input::Status::Hovered => (p.card, p.ink_2, 1.0),
         text_input::Status::Disabled => (p.sunk, p.line, 1.0),
-        text_input::Status::Active => (p.card, p.line, 1.0),
+        text_input::Status::Active => (p.card, p.control, 1.0),
     };
     text_input::Style {
         background: Background::Color(bg),
@@ -662,8 +657,8 @@ pub fn editor(theme: &Theme, status: text_editor::Status) -> text_editor::Style 
 pub fn pick(theme: &Theme, status: pick_list::Status) -> pick_list::Style {
     let p = palette(theme);
     let edge = match status {
-        pick_list::Status::Hovered | pick_list::Status::Opened { .. } => p.line_strong,
-        pick_list::Status::Active => p.line,
+        pick_list::Status::Hovered | pick_list::Status::Opened { .. } => p.ink_2,
+        pick_list::Status::Active => p.control,
     };
     pick_list::Style {
         text_color: p.ink,
@@ -706,4 +701,29 @@ pub fn scroll(theme: &Theme, status: scrollable::Status) -> scrollable::Style {
         scroller,
     };
     style
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn field_and_text_contrast_in_both_themes() {
+        for p in [LIGHT, DARK] {
+            for surface in [p.card, p.page, p.hover, p.sunk, p.gold_tint] {
+                for text in [p.ink, p.ink_2, p.ink_3] {
+                    assert!(
+                        text.relative_contrast(surface) >= 4.5,
+                        "{text:?} on {surface:?}"
+                    );
+                }
+            }
+            for surface in [p.card, p.page] {
+                assert!(p.control.relative_contrast(surface) >= 3.0);
+            }
+            for accent in [p.expense, p.income, p.reserve] {
+                assert!(p.on_accent.relative_contrast(accent) >= 4.5);
+            }
+        }
+    }
 }
